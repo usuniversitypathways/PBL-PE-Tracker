@@ -1,0 +1,2103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FIA • PBL PE Fitness Plan Tracker</title>
+  <style>
+    :root{
+      /* =========================
+         FIA THEME DEFAULTS (from your screenshot)
+         ========================= */
+      --fia-navy:#2B4466;
+      --fia-slate:#3A5B66;
+      --fia-slate-deep:#284357;
+
+      --fia-teal:#679989;
+      --fia-teal-2:#6A9A8B;
+      --fia-teal-muted:#5D8C82;
+
+      --fia-bg:#FBFCFF;
+      --fia-surface:#ECF1F9;
+      --fia-border:#DBE0E4;
+      --fia-muted:#A8B5BB;
+
+      /* =========================
+         App palette (dark + FIA accents)
+         ========================= */
+      --bg:#0b1020;                  /* dark base */
+      --panel:#0f1730;               /* dark panels */
+      --panel2:#0c1328;
+
+      --text:#fbfcff;                /* FIA white */
+      --muted: var(--fia-muted);     /* FIA muted */
+      --border:rgba(219,224,228,.18);/* FIA border-ish */
+
+      /* FIA accents */
+      --accent: var(--fia-teal);     /* primary accent */
+      --accent2: var(--fia-navy);    /* secondary accent */
+
+      --danger:#ff4d6d;
+      --ok:#2dd4bf;
+
+      --radius:18px;
+      --radius2:12px;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(103,153,137,.22), transparent 60%),
+        radial-gradient(900px 500px at 90% 10%, rgba(43,68,102,.22), transparent 55%),
+        radial-gradient(900px 600px at 50% 120%, rgba(106,154,139,.14), transparent 55%),
+        var(--bg);
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin:28px auto;
+      padding:0 18px 60px;
+    }
+
+    .topbar{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      padding:18px 18px;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: 0 14px 40px rgba(0,0,0,.45);
+      position:sticky;
+      top:14px;
+      z-index:10;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:220px;
+    }
+    .logoMark{
+      width:42px;height:42px;border-radius:14px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.18), rgba(255,255,255,.05)),
+        linear-gradient(135deg, rgba(103,153,137,.95), rgba(43,68,102,.80));
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow: 0 10px 24px rgba(103,153,137,.18);
+      display:grid;
+      place-items:center;
+      font-weight:800;
+      letter-spacing:.5px;
+    }
+    .brand h1{
+      margin:0;
+      font-size:15px;
+      line-height:1.15;
+      letter-spacing:.2px;
+    }
+    .brand .sub{
+      color:rgba(251,252,255,.75);
+      font-size:12px;
+      margin-top:3px;
+    }
+
+    .statusPills{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:center;
+    }
+
+    .pill{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:12px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      white-space:nowrap;
+    }
+    .dot{width:8px;height:8px;border-radius:50%;}
+    .dot.ok{background:var(--ok)}
+    .dot.warn{background:var(--accent)}
+    .dot.info{background:var(--accent2)}
+    .dot.danger{background:var(--danger)}
+
+    .nav{
+      margin-top:14px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .tab{
+      cursor:pointer;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:999px;
+      font-size:13px;
+      user-select:none;
+      transition:transform .08s ease, background .12s ease, border-color .12s ease;
+    }
+    .tab:hover{transform:translateY(-1px); background:rgba(255,255,255,.06)}
+    .tab.active{
+      border-color: rgba(103,153,137,.65);
+      background: linear-gradient(180deg, rgba(103,153,137,.22), rgba(255,255,255,.04));
+      box-shadow: 0 10px 26px rgba(103,153,137,.10);
+    }
+
+    .grid{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:16px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      .brand{min-width:auto}
+      .statusPills{justify-content:flex-start}
+    }
+
+    .card{
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      box-shadow: 0 14px 40px rgba(0,0,0,.45);
+      padding:16px;
+    }
+    .card h2{
+      margin:0 0 10px 0;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .hint{
+      margin:6px 0 0 0;
+      color:rgba(251,252,255,.70);
+      font-size:12px;
+      line-height:1.35;
+    }
+
+    .sectionTitle{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+      margin-bottom:10px;
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin:12px 0;
+    }
+    @media (max-width: 680px){
+      .row{grid-template-columns:1fr}
+    }
+
+    label{
+      display:block;
+      font-size:12px;
+      color:rgba(251,252,255,.70);
+      margin:0 0 6px 2px;
+    }
+
+    input[type="text"], input[type="date"], input[type="number"], input[type="url"], textarea, select{
+      width:100%;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(10,14,28,.7);
+      color: var(--text);
+      outline:none;
+      transition:border-color .12s ease, box-shadow .12s ease, opacity .12s ease;
+    }
+    textarea{min-height:110px; resize:vertical}
+    input:focus, textarea:focus, select:focus{
+      border-color: rgba(103,153,137,.70);
+      box-shadow: 0 0 0 3px rgba(103,153,137,.18);
+    }
+    input:disabled, textarea:disabled, select:disabled{
+      opacity:.65;
+      cursor:not-allowed;
+    }
+
+    .btnRow{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;}
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      font-size:13px;
+      transition:transform .08s ease, background .12s ease, border-color .12s ease, opacity .12s ease;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.07)}
+    .btn.primary{
+      border-color: rgba(103,153,137,.70);
+      background: linear-gradient(180deg, rgba(103,153,137,.34), rgba(255,255,255,.05));
+    }
+    .btn.warn{
+      border-color: rgba(43,68,102,.65);
+      background: linear-gradient(180deg, rgba(43,68,102,.30), rgba(255,255,255,.05));
+    }
+    .btn.danger{
+      border-color: rgba(255,77,109,.55);
+      background: linear-gradient(180deg, rgba(255,77,109,.20), rgba(255,255,255,.05));
+    }
+    .btn.small{padding:8px 10px; border-radius:12px; font-size:12px}
+    .btn:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+      transform:none !important;
+    }
+
+    .divider{
+      height:1px;
+      background:var(--border);
+      margin:14px 0;
+    }
+
+    .table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border:1px solid var(--border);
+      border-radius:var(--radius2);
+      background: rgba(10,14,28,.55);
+    }
+    .table th, .table td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--border);
+      font-size:12px;
+      vertical-align:top;
+    }
+    .table th{
+      text-align:left;
+      color:rgba(251,252,255,.70);
+      font-weight:600;
+      background: rgba(255,255,255,.04);
+    }
+    .table tr:last-child td{border-bottom:none}
+
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap:12px;
+      margin-top:10px;
+    }
+    @media (max-width: 680px){
+      .kpi{grid-template-columns:1fr}
+    }
+    .kpiBox{
+      border:1px solid var(--border);
+      border-radius:var(--radius2);
+      padding:12px;
+      background: rgba(255,255,255,.04);
+    }
+    .kpiBox .label{color:rgba(251,252,255,.70); font-size:12px}
+    .kpiBox .value{font-size:18px; font-weight:800; margin-top:4px}
+
+    .mono{font-family:var(--mono)}
+    .muted{color:rgba(251,252,255,.70)}
+    .hidden{display:none !important}
+
+    .callout{
+      border:1px solid rgba(103,153,137,.55);
+      background: rgba(103,153,137,.10);
+      border-radius: var(--radius2);
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    .callout.warn{
+      border-color: rgba(43,68,102,.60);
+      background: rgba(43,68,102,.10);
+    }
+    .callout.danger{
+      border-color: rgba(255,77,109,.45);
+      background: rgba(255,77,109,.10);
+    }
+
+    /* Print / submission preview */
+    @media print{
+      body{background:#fff;color:#111}
+      .topbar,.nav,.btnRow,.noPrint{display:none !important}
+      .wrap{max-width:none; margin:0; padding:0}
+      .card{box-shadow:none; border:1px solid #ddd; background:#fff}
+      input,textarea,select{border:1px solid #ccc; background:#fff; color:#111}
+      .table{border:1px solid #ccc}
+      .table th{background:#f3f3f3; color:#333}
+      a{color:#111; text-decoration:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logoMark" title="Replace with an FIA logo if desired">FIA</div>
+        <div>
+          <h1>PBL PE Fitness Plan Tracker</h1>
+          <div class="sub">Single-player • saves locally • export to submit</div>
+        </div>
+      </div>
+
+      <div class="statusPills">
+        <div class="pill" id="modePill"><span class="dot info"></span><span id="modeText">Student Mode</span></div>
+        <div class="pill" id="draftPill"><span class="dot info"></span><span id="statusText">Draft</span></div>
+        <div class="pill"><span class="dot ok"></span><span>Autosave: <span class="mono" id="saveStamp">—</span></span></div>
+      </div>
+    </div>
+
+    <div class="nav noPrint" id="tabs">
+      <div class="tab active" data-tab="setup" data-studenttab="1">Sections 1–3 (Submit for Review)</div>
+      <div class="tab" data-tab="log" data-studenttab="1">Workout Log</div>
+      <div class="tab" data-tab="completion" data-studenttab="1">Sections 4–6 (After Completion)</div>
+      <div class="tab" data-tab="self" data-studenttab="1">Section 7 (Self-Assessment)</div>
+      <div class="tab" data-tab="submit">Review & Submit</div>
+      <div class="tab" data-tab="mentor" data-mentortab="1" class="hidden">Mentor Review</div>
+      <div class="tab" data-tab="theme" data-studenttab="1">Theme</div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <div class="card" id="leftCard">
+
+        <!-- SETUP -->
+        <div id="tab-setup">
+          <div class="sectionTitle">
+            <div>
+              <h2>Sections 1–3 • Complete and submit for review</h2>
+              <p class="hint">Students: complete Sections 1–3, then use <b>Submit for Review</b> (print PDF or export JSON).</p>
+            </div>
+            <div class="btnRow noPrint">
+              <button class="btn warn small" id="markInProgressBtn" type="button">Mark In Progress</button>
+              <button class="btn small" id="markCompleteBtn" type="button">Mark Completed</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h2>Section 1: Student Information</h2>
+          <div class="row">
+            <div>
+              <label>Full Name</label>
+              <input data-lock="1" type="text" id="fullName" placeholder="Student full name" />
+            </div>
+            <div>
+              <label>Grade Level</label>
+              <input data-lock="1" type="text" id="gradeLevel" placeholder="e.g., 10" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Course/Topic Title</label>
+              <input data-lock="1" type="text" id="courseTitle" placeholder="e.g., PBL PE Fitness Plan" />
+            </div>
+            <div>
+              <label>Mentor/Advisor Name</label>
+              <input data-lock="1" type="text" id="mentorName" placeholder="Mentor/Advisor" />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h2>Section 2: Project or Activity Overview</h2>
+          <div class="row">
+            <div>
+              <label>Title of Activity/Project</label>
+              <input data-lock="1" type="text" id="projectTitle" placeholder="e.g., Strength & Conditioning Plan" />
+            </div>
+            <div>
+              <label>Start Date</label>
+              <input data-lock="1" type="date" id="startDate" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Estimated End Date</label>
+              <input data-lock="1" type="date" id="endDate" />
+            </div>
+            <div>
+              <label>Estimated Total Hours (include time log)</label>
+              <input data-lock="1" type="number" id="estimatedHours" min="0" step="0.5" placeholder="e.g., 12" />
+              <p class="hint">Your <b>actual logged time</b> is calculated from workout entries.</p>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h2>Section 3: Learning Goals / Competencies</h2>
+          <div class="row">
+            <div>
+              <label>Goal 1</label>
+              <input data-lock="1" type="text" id="goal1" placeholder="Goal 1" />
+            </div>
+            <div>
+              <label>Goal 2</label>
+              <input data-lock="1" type="text" id="goal2" placeholder="Goal 2" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Goal 3</label>
+              <input data-lock="1" type="text" id="goal3" placeholder="Goal 3" />
+            </div>
+            <div>
+              <label>Notes (optional)</label>
+              <input data-lock="1" type="text" id="goalsNotes" placeholder="Any extra context for your mentor" />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h2>Student Signature (for review submission)</h2>
+          <p class="hint">Typed signature is acceptable for school submission records.</p>
+          <div class="row">
+            <div>
+              <label>Student signature (type full name)</label>
+              <input data-lock="1" type="text" id="studentSigReviewName" placeholder="Type your full name" />
+            </div>
+            <div>
+              <label>Date</label>
+              <input data-lock="1" type="date" id="studentSigReviewDate" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Certification</label>
+              <select data-lock="1" id="studentSigReviewCert">
+                <option value="">—</option>
+                <option value="yes">I certify this information is accurate.</option>
+              </select>
+            </div>
+            <div></div>
+          </div>
+
+          <div class="callout warn noPrint" id="reviewReqBox">
+            <b>Submit for Review requirements</b>
+            <div class="hint" id="reviewReqText">—</div>
+          </div>
+
+          <div class="btnRow noPrint">
+            <button class="btn primary" id="submitReviewBtn" type="button">Submit for Review (Print / Save PDF)</button>
+            <button class="btn" id="downloadJsonBtn" type="button">Download Submission (JSON)</button>
+            <button class="btn" id="importJsonBtn" type="button">Import Submission (JSON)</button>
+            <input type="file" id="jsonFile" accept="application/json" class="hidden" />
+          </div>
+
+          <p class="hint noPrint"><b>Submitting:</b> print to PDF or download JSON and upload it where FIA collects submissions.</p>
+        </div>
+
+        <!-- LOG -->
+        <div id="tab-log" class="hidden">
+          <div class="sectionTitle">
+            <div>
+              <h2>Workout Log • Exercises, sets, reps + time log</h2>
+              <p class="hint">Log each exercise as an entry. Weekly history totals update automatically.</p>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Date</label>
+              <input data-lock="1" type="date" id="wDate" />
+            </div>
+            <div>
+              <label>Exercise</label>
+              <input data-lock="1" type="text" id="wExercise" placeholder="e.g., Push-ups" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Sets</label>
+              <input data-lock="1" type="number" id="wSets" min="0" step="1" placeholder="e.g., 3" />
+            </div>
+            <div>
+              <label>Reps (per set or pattern)</label>
+              <input data-lock="1" type="text" id="wReps" placeholder="e.g., 12 or 12/10/8" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Session duration (minutes)</label>
+              <input data-lock="1" type="number" id="wMinutes" min="0" step="1" placeholder="e.g., 35" />
+            </div>
+            <div>
+              <label>Notes (optional)</label>
+              <input data-lock="1" type="text" id="wNotes" placeholder="Intensity, form cues, how it felt, etc." />
+            </div>
+          </div>
+
+          <div class="btnRow noPrint">
+            <button class="btn primary" id="addWorkoutBtn" type="button">Add Entry</button>
+            <button class="btn" id="clearWorkoutFormBtn" type="button">Clear</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="row">
+            <div>
+              <label>View week</label>
+              <select id="weekSelect"></select>
+              <p class="hint">Weeks are grouped by ISO week (Mon–Sun).</p>
+            </div>
+            <div>
+              <label>Quick filters</label>
+              <div class="btnRow noPrint">
+                <button class="btn small" id="jumpThisWeekBtn" type="button">This week</button>
+                <button class="btn small" id="jumpLastWeekBtn" type="button">Last week</button>
+                <button class="btn small danger" id="deleteSelectedWeekBtn" type="button">Delete selected week entries</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi">
+            <div class="kpiBox">
+              <div class="label">Entries (selected week)</div>
+              <div class="value" id="kpiWeekEntries">0</div>
+            </div>
+            <div class="kpiBox">
+              <div class="label">Total minutes (selected week)</div>
+              <div class="value" id="kpiWeekMinutes">0</div>
+            </div>
+            <div class="kpiBox">
+              <div class="label">Total hours (all time)</div>
+              <div class="value" id="kpiAllHours">0.0</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <table class="table" id="workoutTable">
+            <thead>
+              <tr>
+                <th style="width:105px;">Date</th>
+                <th>Exercise</th>
+                <th style="width:70px;">Sets</th>
+                <th style="width:120px;">Reps</th>
+                <th style="width:95px;">Minutes</th>
+                <th>Notes</th>
+                <th style="width:110px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="workoutTbody"></tbody>
+          </table>
+
+          <p class="hint">Tip: Use <b>Review & Submit</b> to print a clean summary including weekly totals.</p>
+        </div>
+
+        <!-- COMPLETION -->
+        <div id="tab-completion" class="hidden">
+          <div class="sectionTitle">
+            <div>
+              <h2>Sections 4–6 • Submit after you complete the project</h2>
+              <p class="hint">These sections can be completed weeks or months later. Use <b>Final Submit</b> when all requirements are complete.</p>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h2>Section 4: Activity Description</h2>
+          <label>Describe what you did, how you did it, and who you worked with (if applicable).</label>
+          <textarea data-lock="1" id="activityDescription" placeholder="Write a clear description of your activity/project..."></textarea>
+
+          <div class="divider"></div>
+
+          <h2>Section 5: Evidence of Work</h2>
+          <p class="hint">Add evidence items and (optionally) paste links (Google Drive, OneDrive, YouTube unlisted, etc.).</p>
+
+          <div class="row">
+            <div>
+              <label>Evidence type</label>
+              <select data-lock="1" id="eType">
+                <option value="Photo">Photo</option>
+                <option value="Video/Audio">Video/audio recording</option>
+                <option value="Signed sheet/Letter">Signed attendance sheet / letter</option>
+                <option value="Reflection journal/Blog">Reflection journal / blog post</option>
+                <option value="Program/Flyer">Performance program / flyer</option>
+                <option value="Artwork/Plan">Scanned artwork / project plan</option>
+                <option value="Training plan">Training plan</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label>Description</label>
+              <input data-lock="1" type="text" id="eDesc" placeholder="What is it? What does it show?" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Link (optional)</label>
+              <input data-lock="1" type="url" id="eLink" placeholder="https://..." />
+            </div>
+            <div class="btnRow noPrint" style="align-items:end;">
+              <button class="btn primary" id="addEvidenceBtn" type="button">Add Evidence Item</button>
+              <button class="btn danger" id="clearEvidenceBtn" type="button">Clear Evidence List</button>
+            </div>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width:150px;">Type</th>
+                <th>Description</th>
+                <th>Link</th>
+                <th style="width:110px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="evidenceTbody"></tbody>
+          </table>
+
+          <div class="divider"></div>
+
+          <h2>Section 6: Reflection</h2>
+          <label>1. What did you learn from this experience?</label>
+          <textarea data-lock="1" id="r1"></textarea>
+
+          <label>2. How did this activity help you grow academically or personally?</label>
+          <textarea data-lock="1" id="r2"></textarea>
+
+          <label>3. What challenges did you face, and how did you overcome them?</label>
+          <textarea data-lock="1" id="r3"></textarea>
+
+          <label>4. Would you do anything differently next time?</label>
+          <textarea data-lock="1" id="r4"></textarea>
+
+          <div class="divider"></div>
+
+          <h2>Student Final Signature (for final submission)</h2>
+          <p class="hint">Complete this when your project is finished and you are ready for final submission.</p>
+          <div class="row">
+            <div>
+              <label>Student final signature (type full name)</label>
+              <input data-lock="1" type="text" id="studentSigFinalName" placeholder="Type your full name" />
+            </div>
+            <div>
+              <label>Date</label>
+              <input data-lock="1" type="date" id="studentSigFinalDate" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SELF ASSESSMENT -->
+        <div id="tab-self" class="hidden">
+          <div class="sectionTitle">
+            <div>
+              <h2>Section 7: Self-Assessment</h2>
+              <p class="hint">Scale: <b>1</b> = Above and Beyond • <b>5</b> = Minimal • <b>NA</b> = Not applicable</p>
+            </div>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th style="width:150px;">Rating (1–5 / NA)</th>
+                <th>Comments</th>
+              </tr>
+            </thead>
+            <tbody id="selfTbody"></tbody>
+          </table>
+        </div>
+
+        <!-- SUBMIT -->
+        <div id="tab-submit" class="hidden">
+          <div class="sectionTitle">
+            <div>
+              <h2>Review & Submit</h2>
+              <p class="hint">Two stages: <b>Submit for Review</b> (Sections 1–3) and <b>Final Submit</b> (Sections 1–7 + evidence + signatures).</p>
+            </div>
+          </div>
+
+          <div class="callout warn noPrint" id="submitReqBox">
+            <b>Validation status</b>
+            <div class="hint" id="submitReqText">—</div>
+          </div>
+
+          <div class="btnRow noPrint">
+            <button class="btn primary" id="submitReviewBtn2" type="button">Submit for Review (Print / Save PDF)</button>
+            <button class="btn primary" id="finalSubmitBtn" type="button">Final Submit (Print / Save PDF)</button>
+            <button class="btn" id="downloadJsonBtn2" type="button">Download Submission (JSON)</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="btnRow noPrint">
+            <button class="btn warn" id="enterMentorModeBtn" type="button">Open Mentor Review Mode</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="card" style="background: rgba(255,255,255,.03); box-shadow:none;">
+            <h2>Submission Preview</h2>
+            <p class="hint">This preview is what will print. Use it to verify everything is complete.</p>
+            <div id="preview"></div>
+          </div>
+        </div>
+
+        <!-- MENTOR REVIEW -->
+        <div id="tab-mentor" class="hidden">
+          <div class="sectionTitle">
+            <div>
+              <h2>Mentor Review • Locked view (Sections 1–3 + summary)</h2>
+              <p class="hint">This mode disables student editing. Mentor can record an approval decision and sign.</p>
+            </div>
+            <div class="btnRow noPrint">
+              <button class="btn danger" id="exitMentorModeBtn" type="button">Exit Mentor Mode (Unlock)</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="callout noPrint">
+            <b>Mentor controls</b>
+            <div class="row" style="margin-top:8px;">
+              <div>
+                <label>Decision</label>
+                <select id="mentorDecision" class="mentorOnly">
+                  <option value="">—</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Needs Revision">Needs Revision</option>
+                </select>
+              </div>
+              <div>
+                <label>Date</label>
+                <input type="date" id="mentorDecisionDate" class="mentorOnly" />
+              </div>
+            </div>
+            <div>
+              <label>Mentor comments (optional)</label>
+              <textarea id="mentorComments" class="mentorOnly" placeholder="Feedback, requested revisions, next steps..."></textarea>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Mentor signature (type full name)</label>
+                <input type="text" id="mentorSigName" class="mentorOnly" placeholder="Mentor/Advisor full name" />
+              </div>
+              <div>
+                <label>Signature date</label>
+                <input type="date" id="mentorSigDate" class="mentorOnly" />
+              </div>
+            </div>
+
+            <div class="btnRow noPrint">
+              <button class="btn primary" id="printMentorReviewBtn" type="button">Print Mentor Review PDF</button>
+              <button class="btn" id="downloadJsonBtn3" type="button">Download Submission (JSON)</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="card" style="background: rgba(255,255,255,.03); box-shadow:none;">
+            <h2>Mentor Review Preview</h2>
+            <p class="hint">This prints Sections 1–3, time-log summary, and mentor decision/signature.</p>
+            <div id="mentorPreview"></div>
+          </div>
+        </div>
+
+        <!-- THEME -->
+        <div id="tab-theme" class="hidden">
+          <div class="sectionTitle">
+            <div>
+              <h2>Theme (FIA color scheme)</h2>
+              <p class="hint">Defaults are set to FIA teal + navy. If you have official hex codes, paste them here.</p>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Accent (primary)</label>
+              <input data-lock="1" type="text" id="themeAccent" placeholder="#679989" />
+              <p class="hint">Teal accent (from your screenshot).</p>
+            </div>
+            <div>
+              <label>Accent 2 (secondary)</label>
+              <input data-lock="1" type="text" id="themeAccent2" placeholder="#2B4466" />
+              <p class="hint">Navy accent (from your screenshot).</p>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Background</label>
+              <input data-lock="1" type="text" id="themeBg" placeholder="#0b1020" />
+            </div>
+            <div>
+              <label>Panel</label>
+              <input data-lock="1" type="text" id="themePanel" placeholder="#0f1730" />
+            </div>
+          </div>
+
+          <div class="btnRow noPrint">
+            <button class="btn primary" id="applyThemeBtn" type="button">Apply Theme</button>
+            <button class="btn danger" id="resetThemeBtn" type="button">Reset Theme Defaults</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="btnRow noPrint">
+            <button class="btn danger" id="resetAllBtn" type="button">Reset ALL Data (local)</button>
+          </div>
+          <p class="hint">Reset clears student info, logs, reflections—everything stored in this browser.</p>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="card" id="rightCard">
+        <h2>Progress Snapshot</h2>
+        <p class="hint">This panel helps students see what’s required for <b>review</b> vs <b>final</b> submission.</p>
+
+        <div class="kpi">
+          <div class="kpiBox">
+            <div class="label">Sections 1–3 complete?</div>
+            <div class="value" id="kpiSetup">No</div>
+          </div>
+          <div class="kpiBox">
+            <div class="label">Logged time (hours)</div>
+            <div class="value" id="kpiLoggedHours">0.0</div>
+          </div>
+          <div class="kpiBox">
+            <div class="label">Final-ready?</div>
+            <div class="value" id="kpiFinalReady">No</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h2>Weekly Totals</h2>
+        <p class="hint">Quick glance at recent weeks. Full detail is in Workout Log.</p>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Week</th>
+              <th style="width:90px;">Entries</th>
+              <th style="width:110px;">Minutes</th>
+            </tr>
+          </thead>
+          <tbody id="weeksMiniTbody"></tbody>
+        </table>
+
+        <div class="divider"></div>
+
+        <h2>Submission Checklist</h2>
+        <ul class="hint" style="margin:0 0 0 18px;">
+          <li><b>Submit for review:</b> Sections 1–3 + student review signature</li>
+          <li><b>During project:</b> Log workouts (exercise, sets, reps, minutes)</li>
+          <li><b>Final submit:</b> Sections 4–7 + evidence + reflection + final signature</li>
+          <li><b>Mentor review mode:</b> locked view + mentor decision + mentor signature</li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <div class="btnRow noPrint">
+          <button class="btn warn" id="modeToggleBtn" type="button">Enter Mentor Mode</button>
+        </div>
+        <p class="hint noPrint">Tip: Mentor Mode is best used after importing a student JSON submission.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***********************
+     * Data model + storage
+     ***********************/
+    const STORAGE_KEY = "fia_pbl_pe_tracker_v2";
+
+    const defaultState = () => ({
+      meta: {
+        mode: "student", // student | mentor
+        status: "Draft", // Draft | In Progress | Completed
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        completedAt: null
+      },
+      // ✅ Updated to FIA extracted colors (teal + navy)
+      theme: {
+        accent: "#679989", // FIA teal
+        accent2: "#2B4466", // FIA navy
+        bg: "#0b1020",
+        panel: "#0f1730"
+      },
+      sections: {
+        student: { fullName:"", gradeLevel:"", courseTitle:"", mentorName:"" },
+        overview: { projectTitle:"", startDate:"", endDate:"", estimatedHours:"" },
+        goals: { g1:"", g2:"", g3:"", notes:"" },
+        signatures: {
+          reviewStudent: { name:"", date:"", certified:"" },
+          finalStudent: { name:"", date:"" },
+          mentor: { decision:"", decisionDate:"", comments:"", name:"", date:"" }
+        },
+        activityDescription: "",
+        evidence: [],
+        reflection: { r1:"", r2:"", r3:"", r4:"" },
+        self: {
+          "Effort and Commitment": { rating:"", comments:"" },
+          "Time Management": { rating:"", comments:"" },
+          "Communication and Collaboration": { rating:"", comments:"" },
+          "Creativity and Problem-Solving": { rating:"", comments:"" },
+          "Achievement of Learning/Performance Goals": { rating:"", comments:"" }
+        }
+      },
+      workouts: []
+    });
+
+    let state = loadState();
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+
+        const merged = {
+          ...base,
+          ...parsed,
+          meta: {...base.meta, ...(parsed.meta||{})},
+          theme: {...base.theme, ...(parsed.theme||{})},
+          sections: {
+            ...base.sections,
+            ...(parsed.sections||{}),
+            student: {...base.sections.student, ...((parsed.sections||{}).student||{})},
+            overview: {...base.sections.overview, ...((parsed.sections||{}).overview||{})},
+            goals: {...base.sections.goals, ...((parsed.sections||{}).goals||{})},
+            signatures: {
+              ...base.sections.signatures,
+              ...(((parsed.sections||{}).signatures)||{}),
+              reviewStudent: {...base.sections.signatures.reviewStudent, ...((((parsed.sections||{}).signatures)||{}).reviewStudent||{})},
+              finalStudent: {...base.sections.signatures.finalStudent, ...((((parsed.sections||{}).signatures)||{}).finalStudent||{})},
+              mentor: {...base.sections.signatures.mentor, ...((((parsed.sections||{}).signatures)||{}).mentor||{})},
+            },
+            reflection: {...base.sections.reflection, ...((parsed.sections||{}).reflection||{})},
+            self: {...base.sections.self, ...((parsed.sections||{}).self||{})},
+            evidence: Array.isArray((parsed.sections||{}).evidence) ? (parsed.sections||{}).evidence : []
+          },
+          workouts: Array.isArray(parsed.workouts) ? parsed.workouts : []
+        };
+        return merged;
+      }catch(e){
+        console.warn("Failed to load state; resetting.", e);
+        return defaultState();
+      }
+    }
+
+    function saveState(){
+      state.meta.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById("saveStamp").textContent = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+      refreshAll();
+    }
+
+    function uid(){
+      return Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
+    }
+
+    /***********************
+     * Tabs
+     ***********************/
+    const tabEls = Array.from(document.querySelectorAll(".tab"));
+    const tabPanels = {
+      setup: document.getElementById("tab-setup"),
+      log: document.getElementById("tab-log"),
+      completion: document.getElementById("tab-completion"),
+      self: document.getElementById("tab-self"),
+      submit: document.getElementById("tab-submit"),
+      mentor: document.getElementById("tab-mentor"),
+      theme: document.getElementById("tab-theme")
+    };
+
+    tabEls.forEach(t => {
+      t.addEventListener("click", () => {
+        if(state.meta.mode === "mentor" && t.dataset.studenttab === "1"){ return; }
+
+        tabEls.forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        const key = t.dataset.tab;
+        Object.values(tabPanels).forEach(p => p.classList.add("hidden"));
+        tabPanels[key].classList.remove("hidden");
+
+        if(key === "submit") buildPreview();
+        if(key === "mentor") buildMentorPreview();
+        if(key === "theme") loadThemeInputs();
+      });
+    });
+
+    function activateTab(key){
+      const t = tabEls.find(x=>x.dataset.tab===key);
+      if(t) t.click();
+    }
+
+    /***********************
+     * Helpers: ISO week
+     ***********************/
+    function toISOWeekKey(dateStr){
+      const d = new Date(dateStr + "T00:00:00");
+      if(Number.isNaN(d.getTime())) return null;
+
+      const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = tmp.getUTCDay() || 7;
+      tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+      const year = tmp.getUTCFullYear();
+      return `${year}-W${String(weekNo).padStart(2,"0")}`;
+    }
+
+    function weekLabel(weekKey){
+      return weekKey.replace("-W"," • Week ");
+    }
+
+    function groupWorkoutsByWeek(){
+      const map = new Map();
+      for(const w of state.workouts){
+        const wk = toISOWeekKey(w.date);
+        if(!wk) continue;
+        if(!map.has(wk)) map.set(wk, []);
+        map.get(wk).push(w);
+      }
+      for(const [wk, arr] of map.entries()){
+        arr.sort((a,b) => (b.date||"").localeCompare(a.date||""));
+      }
+      const weeks = Array.from(map.keys()).sort((a,b)=> b.localeCompare(a));
+      return { weeks, map };
+    }
+
+    function totalLoggedMinutes(){
+      return state.workouts.reduce((sum,w)=> sum + (Number(w.minutes)||0), 0);
+    }
+
+    function todayStr(){
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth()+1).padStart(2,"0");
+      const dd = String(d.getDate()).padStart(2,"0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    /***********************
+     * Locking (Mentor Mode)
+     ***********************/
+    function setMentorMode(on){
+      state.meta.mode = on ? "mentor" : "student";
+      saveState();
+      enforceModeUI();
+      if(on) activateTab("mentor");
+      else activateTab("submit");
+    }
+
+    function enforceModeUI(){
+      const inMentor = state.meta.mode === "mentor";
+
+      const mentorTab = tabEls.find(x=>x.dataset.tab==="mentor");
+      if(mentorTab) mentorTab.style.display = inMentor ? "" : "none";
+
+      const lockables = Array.from(document.querySelectorAll('[data-lock="1"]'));
+      lockables.forEach(el => { el.disabled = inMentor; });
+
+      const disableIds = [
+        "addWorkoutBtn","clearWorkoutFormBtn","deleteSelectedWeekBtn","jumpThisWeekBtn","jumpLastWeekBtn",
+        "addEvidenceBtn","clearEvidenceBtn","applyThemeBtn","resetThemeBtn","resetAllBtn",
+        "submitReviewBtn","submitReviewBtn2","finalSubmitBtn","importJsonBtn","markInProgressBtn","markCompleteBtn"
+      ];
+      disableIds.forEach(id=>{
+        const el = document.getElementById(id);
+        if(el) el.disabled = inMentor;
+      });
+
+      document.getElementById("modeText").textContent = inMentor ? "Mentor Mode (Locked)" : "Student Mode";
+      const modePill = document.getElementById("modePill");
+      modePill.innerHTML = "";
+      const dot = document.createElement("span");
+      dot.className = "dot " + (inMentor ? "warn" : "info");
+      const txt = document.createElement("span");
+      txt.textContent = inMentor ? "Mentor Mode (Locked)" : "Student Mode";
+      modePill.appendChild(dot);
+      modePill.appendChild(txt);
+
+      document.getElementById("modeToggleBtn").textContent = inMentor ? "Exit Mentor Mode" : "Enter Mentor Mode";
+      document.getElementById("enterMentorModeBtn").disabled = inMentor;
+    }
+
+    document.getElementById("modeToggleBtn").addEventListener("click", ()=>{
+      if(state.meta.mode === "mentor"){
+        if(confirm("Exit Mentor Mode and unlock student editing?")){
+          setMentorMode(false);
+        }
+      }else{
+        setMentorMode(true);
+      }
+    });
+
+    document.getElementById("enterMentorModeBtn").addEventListener("click", ()=> setMentorMode(true));
+    document.getElementById("exitMentorModeBtn").addEventListener("click", ()=>{
+      if(confirm("Exit Mentor Mode and unlock student editing?")){
+        setMentorMode(false);
+      }
+    });
+
+    /***********************
+     * Bind inputs (Sections 1–3)
+     ***********************/
+    const bind = (id, getter, setter) => {
+      const el = document.getElementById(id);
+      el.value = getter() ?? "";
+      el.addEventListener("input", () => { setter(el.value); saveState(); });
+    };
+
+    function bindSetupFields(){
+      bind("fullName", ()=>state.sections.student.fullName, v=>state.sections.student.fullName=v);
+      bind("gradeLevel", ()=>state.sections.student.gradeLevel, v=>state.sections.student.gradeLevel=v);
+      bind("courseTitle", ()=>state.sections.student.courseTitle, v=>state.sections.student.courseTitle=v);
+      bind("mentorName", ()=>state.sections.student.mentorName, v=>state.sections.student.mentorName=v);
+
+      bind("projectTitle", ()=>state.sections.overview.projectTitle, v=>state.sections.overview.projectTitle=v);
+      bind("startDate", ()=>state.sections.overview.startDate, v=>state.sections.overview.startDate=v);
+      bind("endDate", ()=>state.sections.overview.endDate, v=>state.sections.overview.endDate=v);
+      bind("estimatedHours", ()=>state.sections.overview.estimatedHours, v=>state.sections.overview.estimatedHours=v);
+
+      bind("goal1", ()=>state.sections.goals.g1, v=>state.sections.goals.g1=v);
+      bind("goal2", ()=>state.sections.goals.g2, v=>state.sections.goals.g2=v);
+      bind("goal3", ()=>state.sections.goals.g3, v=>state.sections.goals.g3=v);
+      bind("goalsNotes", ()=>state.sections.goals.notes, v=>state.sections.goals.notes=v);
+
+      bind("studentSigReviewName", ()=>state.sections.signatures.reviewStudent.name, v=>state.sections.signatures.reviewStudent.name=v);
+      bind("studentSigReviewDate", ()=>state.sections.signatures.reviewStudent.date, v=>state.sections.signatures.reviewStudent.date=v);
+      const cert = document.getElementById("studentSigReviewCert");
+      cert.value = state.sections.signatures.reviewStudent.certified || "";
+      cert.addEventListener("change", ()=>{ state.sections.signatures.reviewStudent.certified = cert.value; saveState(); });
+
+      bind("studentSigFinalName", ()=>state.sections.signatures.finalStudent.name, v=>state.sections.signatures.finalStudent.name=v);
+      bind("studentSigFinalDate", ()=>state.sections.signatures.finalStudent.date, v=>state.sections.signatures.finalStudent.date=v);
+    }
+
+    /***********************
+     * Completion fields (4–6)
+     ***********************/
+    function bindCompletionFields(){
+      const ad = document.getElementById("activityDescription");
+      ad.value = state.sections.activityDescription || "";
+      ad.addEventListener("input", ()=>{ state.sections.activityDescription = ad.value; saveState(); });
+
+      const r1 = document.getElementById("r1");
+      const r2 = document.getElementById("r2");
+      const r3 = document.getElementById("r3");
+      const r4 = document.getElementById("r4");
+      r1.value = state.sections.reflection.r1 || "";
+      r2.value = state.sections.reflection.r2 || "";
+      r3.value = state.sections.reflection.r3 || "";
+      r4.value = state.sections.reflection.r4 || "";
+      [r1,r2,r3,r4].forEach((el, idx)=>{
+        el.addEventListener("input", ()=>{
+          state.sections.reflection["r"+(idx+1)] = el.value;
+          saveState();
+        });
+      });
+    }
+
+    /***********************
+     * Evidence
+     ***********************/
+    function renderEvidence(){
+      const tb = document.getElementById("evidenceTbody");
+      tb.innerHTML = "";
+      state.sections.evidence.forEach((e, i)=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(e.type||"")}</td>
+          <td>${escapeHtml(e.desc||"")}</td>
+          <td>${e.link ? `<a href="${escapeAttr(e.link)}" target="_blank" rel="noopener" class="muted">${escapeHtml(e.link)}</a>` : `<span class="muted">—</span>`}</td>
+          <td class="noPrint">
+            <button class="btn small danger" data-del="${i}" type="button">Remove</button>
+          </td>
+        `;
+        tb.appendChild(tr);
+      });
+
+      tb.querySelectorAll("button[data-del]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          if(state.meta.mode === "mentor") return;
+          const idx = Number(btn.dataset.del);
+          state.sections.evidence.splice(idx,1);
+          saveState();
+        });
+      });
+    }
+
+    document.getElementById("addEvidenceBtn").addEventListener("click", ()=>{
+      if(state.meta.mode === "mentor") return;
+      const type = document.getElementById("eType").value;
+      const desc = document.getElementById("eDesc").value.trim();
+      const link = document.getElementById("eLink").value.trim();
+      if(!desc){
+        alert("Please add a brief evidence description.");
+        return;
+      }
+      state.sections.evidence.push({type, desc, link});
+      document.getElementById("eDesc").value = "";
+      document.getElementById("eLink").value = "";
+      saveState();
+    });
+
+    document.getElementById("clearEvidenceBtn").addEventListener("click", ()=>{
+      if(state.meta.mode === "mentor") return;
+      if(confirm("Clear all evidence items?")){
+        state.sections.evidence = [];
+        saveState();
+      }
+    });
+
+    /***********************
+     * Self assessment table
+     ***********************/
+    function buildSelfTable(){
+      const tb = document.getElementById("selfTbody");
+      tb.innerHTML = "";
+      const areas = Object.keys(state.sections.self);
+
+      areas.forEach(area=>{
+        const row = document.createElement("tr");
+        const rating = state.sections.self[area].rating || "";
+        const comments = state.sections.self[area].comments || "";
+        row.innerHTML = `
+          <td>${escapeHtml(area)}</td>
+          <td>
+            <select data-lock="1" data-area="${escapeAttr(area)}" data-field="rating">
+              <option value="">—</option>
+              <option value="1">1 (Above and Beyond)</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5 (Minimal)</option>
+              <option value="NA">NA</option>
+            </select>
+          </td>
+          <td>
+            <input data-lock="1" type="text" data-area="${escapeAttr(area)}" data-field="comments" placeholder="Optional comments" />
+          </td>
+        `;
+        tb.appendChild(row);
+
+        const sel = row.querySelector('select[data-field="rating"]');
+        const inp = row.querySelector('input[data-field="comments"]');
+        sel.value = rating;
+        inp.value = comments;
+
+        sel.addEventListener("change", ()=>{
+          state.sections.self[area].rating = sel.value;
+          saveState();
+        });
+        inp.addEventListener("input", ()=>{
+          state.sections.self[area].comments = inp.value;
+          saveState();
+        });
+      });
+    }
+
+    /***********************
+     * Workout log
+     ***********************/
+    function setDefaultWorkoutDate(){
+      const el = document.getElementById("wDate");
+      if(!el.value){
+        el.value = todayStr();
+      }
+    }
+
+    function clearWorkoutForm(){
+      document.getElementById("wExercise").value = "";
+      document.getElementById("wSets").value = "";
+      document.getElementById("wReps").value = "";
+      document.getElementById("wMinutes").value = "";
+      document.getElementById("wNotes").value = "";
+      setDefaultWorkoutDate();
+    }
+
+    document.getElementById("addWorkoutBtn").addEventListener("click", ()=>{
+      if(state.meta.mode === "mentor") return;
+
+      const date = document.getElementById("wDate").value;
+      const exercise = document.getElementById("wExercise").value.trim();
+      const sets = Number(document.getElementById("wSets").value || 0);
+      const reps = document.getElementById("wReps").value.trim();
+      const minutes = Number(document.getElementById("wMinutes").value || 0);
+      const notes = document.getElementById("wNotes").value.trim();
+
+      if(!date){ alert("Please choose a date."); return; }
+      if(!exercise){ alert("Please enter an exercise name."); return; }
+      if(!sets && !reps){ alert("Add sets and/or reps."); return; }
+
+      state.workouts.push({ id: uid(), date, exercise, sets, reps, minutes, notes });
+      saveState();
+      clearWorkoutForm();
+
+      const wk = toISOWeekKey(date);
+      if(wk) selectWeek(wk);
+    });
+
+    document.getElementById("clearWorkoutFormBtn").addEventListener("click", clearWorkoutForm);
+
+    function renderWorkoutWeek(){
+      const wk = document.getElementById("weekSelect").value;
+      const tbody = document.getElementById("workoutTbody");
+      tbody.innerHTML = "";
+
+      const entries = state.workouts
+        .filter(w => toISOWeekKey(w.date) === wk)
+        .sort((a,b)=> (b.date||"").localeCompare(a.date||""));
+
+      const weekMinutes = entries.reduce((s,w)=> s + (Number(w.minutes)||0), 0);
+
+      document.getElementById("kpiWeekEntries").textContent = entries.length;
+      document.getElementById("kpiWeekMinutes").textContent = weekMinutes;
+
+      entries.forEach(w=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono">${escapeHtml(w.date||"")}</td>
+          <td>${escapeHtml(w.exercise||"")}</td>
+          <td class="mono">${Number(w.sets)||0}</td>
+          <td class="mono">${escapeHtml(w.reps||"")}</td>
+          <td class="mono">${Number(w.minutes)||0}</td>
+          <td>${escapeHtml(w.notes||"")}</td>
+          <td class="noPrint">
+            <button class="btn small" data-edit="${escapeAttr(w.id)}" type="button">Edit</button>
+            <button class="btn small danger" data-del="${escapeAttr(w.id)}" type="button">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("button[data-del]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          if(state.meta.mode === "mentor") return;
+          const id = btn.dataset.del;
+          if(confirm("Delete this entry?")){
+            state.workouts = state.workouts.filter(w=>w.id!==id);
+            saveState();
+          }
+        });
+      });
+
+      tbody.querySelectorAll("button[data-edit]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          if(state.meta.mode === "mentor") return;
+          const id = btn.dataset.edit;
+          const w = state.workouts.find(x=>x.id===id);
+          if(!w) return;
+
+          document.getElementById("wDate").value = w.date || "";
+          document.getElementById("wExercise").value = w.exercise || "";
+          document.getElementById("wSets").value = w.sets ?? "";
+          document.getElementById("wReps").value = w.reps || "";
+          document.getElementById("wMinutes").value = w.minutes ?? "";
+          document.getElementById("wNotes").value = w.notes || "";
+
+          state.workouts = state.workouts.filter(x=>x.id!==id);
+          saveState();
+
+          activateTab("log");
+          document.getElementById("wExercise").focus();
+        });
+      });
+
+      document.getElementById("kpiAllHours").textContent = (totalLoggedMinutes()/60).toFixed(1);
+    }
+
+    function refreshWeekSelect(){
+      const sel = document.getElementById("weekSelect");
+      const { weeks } = groupWorkoutsByWeek();
+      const current = sel.value;
+      sel.innerHTML = "";
+
+      const thisWk = toISOWeekKey(todayStr());
+      const allWeeks = weeks.length ? weeks : [thisWk];
+
+      allWeeks.forEach(wk=>{
+        const opt = document.createElement("option");
+        opt.value = wk;
+        opt.textContent = weekLabel(wk);
+        sel.appendChild(opt);
+      });
+
+      if(allWeeks.includes(current)) sel.value = current;
+      else sel.value = allWeeks[0];
+
+      sel.onchange = () => renderWorkoutWeek();
+    }
+
+    function selectWeek(wk){
+      refreshWeekSelect();
+      const sel = document.getElementById("weekSelect");
+      if(Array.from(sel.options).some(o=>o.value===wk)){
+        sel.value = wk;
+        renderWorkoutWeek();
+      }
+    }
+
+    document.getElementById("jumpThisWeekBtn").addEventListener("click", ()=>{
+      selectWeek(toISOWeekKey(todayStr()));
+    });
+    document.getElementById("jumpLastWeekBtn").addEventListener("click", ()=>{
+      const d = new Date();
+      d.setDate(d.getDate()-7);
+      const s = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+      selectWeek(toISOWeekKey(s));
+    });
+
+    document.getElementById("deleteSelectedWeekBtn").addEventListener("click", ()=>{
+      if(state.meta.mode === "mentor") return;
+      const wk = document.getElementById("weekSelect").value;
+      if(confirm(`Delete ALL entries in ${weekLabel(wk)}? This cannot be undone.`)){
+        state.workouts = state.workouts.filter(w => toISOWeekKey(w.date) !== wk);
+        saveState();
+      }
+    });
+
+    /***********************
+     * Status controls
+     ***********************/
+    function setStatus(newStatus){
+      state.meta.status = newStatus;
+      if(newStatus === "Completed" && !state.meta.completedAt){
+        state.meta.completedAt = new Date().toISOString();
+      }
+      if(newStatus !== "Completed"){
+        state.meta.completedAt = null;
+      }
+      saveState();
+    }
+
+    document.getElementById("markInProgressBtn").addEventListener("click", ()=>setStatus("In Progress"));
+    document.getElementById("markCompleteBtn").addEventListener("click", ()=>{
+      if(confirm("Mark this project as Completed? (You can change this later.)")){
+        setStatus("Completed");
+      }
+    });
+
+    function updateStatusPill(){
+      const status = state.meta.status;
+      document.getElementById("statusText").textContent = status;
+
+      const pill = document.getElementById("draftPill");
+      pill.innerHTML = "";
+      const dot = document.createElement("span");
+      dot.className = "dot " + (status==="Completed" ? "ok" : status==="In Progress" ? "warn" : "info");
+      const txt = document.createElement("span");
+      txt.textContent = status;
+      pill.appendChild(dot);
+      pill.appendChild(txt);
+    }
+
+    /***********************
+     * Mini weekly totals (right panel)
+     ***********************/
+    function renderMiniWeeks(){
+      const { weeks, map } = groupWorkoutsByWeek();
+      const tb = document.getElementById("weeksMiniTbody");
+      tb.innerHTML = "";
+
+      const show = weeks.slice(0,6);
+      if(show.length === 0){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="3" class="muted">No workouts logged yet.</td>`;
+        tb.appendChild(tr);
+        return;
+      }
+
+      show.forEach(wk=>{
+        const arr = map.get(wk)||[];
+        const minutes = arr.reduce((s,w)=> s + (Number(w.minutes)||0), 0);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><button class="btn small noPrint" data-wk="${escapeAttr(wk)}" type="button">${weekLabel(wk)}</button>
+              <span class="muted printOnly" style="display:none;">${weekLabel(wk)}</span>
+          </td>
+          <td class="mono">${arr.length}</td>
+          <td class="mono">${minutes}</td>
+        `;
+        tb.appendChild(tr);
+      });
+
+      tb.querySelectorAll("button[data-wk]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          if(state.meta.mode === "mentor") return;
+          activateTab("log");
+          selectWeek(btn.dataset.wk);
+        });
+      });
+    }
+
+    /***********************
+     * Validation
+     ***********************/
+    function missingReviewFields(){
+      const missing = [];
+      const s = state.sections.student;
+      const o = state.sections.overview;
+      const g = state.sections.goals;
+      const sig = state.sections.signatures.reviewStudent;
+
+      if(!s.fullName.trim()) missing.push("Full Name");
+      if(!s.gradeLevel.trim()) missing.push("Grade Level");
+      if(!s.courseTitle.trim()) missing.push("Course/Topic Title");
+      if(!s.mentorName.trim()) missing.push("Mentor/Advisor Name");
+
+      if(!o.projectTitle.trim()) missing.push("Title of Activity/Project");
+      if(!o.startDate) missing.push("Start Date");
+      if(!o.endDate) missing.push("Estimated End Date");
+      if(String(o.estimatedHours).trim()==="") missing.push("Estimated Total Hours");
+
+      if(!g.g1.trim()) missing.push("Goal 1");
+      if(!g.g2.trim()) missing.push("Goal 2");
+      if(!g.g3.trim()) missing.push("Goal 3");
+
+      if(!sig.name.trim()) missing.push("Student signature (review)");
+      if(!sig.date) missing.push("Student signature date (review)");
+      if(sig.certified !== "yes") missing.push("Certification checkbox (review)");
+
+      return missing;
+    }
+
+    function missingFinalFields(){
+      const missing = [...missingReviewFields()];
+
+      if(state.meta.status !== "Completed") missing.push("Project status must be 'Completed'");
+
+      const desc = (state.sections.activityDescription||"").trim();
+      if(desc.length < 20) missing.push("Section 4 Activity Description (add more detail)");
+
+      if(!state.sections.evidence.length) missing.push("Section 5 Evidence (at least 1 item)");
+
+      const r = state.sections.reflection;
+      if(!(r.r1||"").trim()) missing.push("Reflection Q1");
+      if(!(r.r2||"").trim()) missing.push("Reflection Q2");
+      if(!(r.r3||"").trim()) missing.push("Reflection Q3");
+      if(!(r.r4||"").trim()) missing.push("Reflection Q4");
+
+      const areas = Object.keys(state.sections.self);
+      for(const a of areas){
+        const rating = (state.sections.self[a].rating||"").trim();
+        if(!rating) missing.push(`Self-Assessment rating: ${a}`);
+      }
+
+      const fs = state.sections.signatures.finalStudent;
+      if(!fs.name.trim()) missing.push("Student final signature");
+      if(!fs.date) missing.push("Student final signature date");
+
+      if(state.workouts.length === 0) missing.push("Workout log (at least 1 entry)");
+
+      return missing;
+    }
+
+    function isReviewReady(){ return missingReviewFields().length === 0; }
+    function isFinalReady(){ return missingFinalFields().length === 0; }
+
+    function updateValidationUI(){
+      const revMissing = missingReviewFields();
+      const finalMissing = missingFinalFields();
+
+      const reviewReqText = document.getElementById("reviewReqText");
+      if(revMissing.length){
+        reviewReqText.innerHTML = `Missing: <span class="mono">${escapeHtml(revMissing.join(" • "))}</span>`;
+      }else{
+        reviewReqText.innerHTML = `<span class="mono">All required fields complete.</span>`;
+      }
+
+      const submitReqText = document.getElementById("submitReqText");
+      const parts = [];
+      parts.push(`<b>Review-ready:</b> ${isReviewReady() ? "<span class='mono'>Yes</span>" : "<span class='mono'>No</span>"}`);
+      if(!isReviewReady()) parts.push(`<div class="hint">Missing (review): <span class="mono">${escapeHtml(revMissing.join(" • "))}</span></div>`);
+      parts.push(`<div style="height:6px;"></div>`);
+      parts.push(`<b>Final-ready:</b> ${isFinalReady() ? "<span class='mono'>Yes</span>" : "<span class='mono'>No</span>"}`);
+      if(!isFinalReady()) parts.push(`<div class="hint">Missing (final): <span class="mono">${escapeHtml(finalMissing.join(" • "))}</span></div>`);
+      submitReqText.innerHTML = parts.join("");
+
+      const submitReviewBtns = [document.getElementById("submitReviewBtn"), document.getElementById("submitReviewBtn2")];
+      submitReviewBtns.forEach(b=> b.disabled = (state.meta.mode === "mentor") || !isReviewReady());
+
+      document.getElementById("finalSubmitBtn").disabled = (state.meta.mode === "mentor") || !isFinalReady();
+    }
+
+    /***********************
+     * Submission preview builders
+     ***********************/
+    function buildPreview(){
+      const s = state.sections.student;
+      const o = state.sections.overview;
+      const g = state.sections.goals;
+      const sigR = state.sections.signatures.reviewStudent;
+      const sigF = state.sections.signatures.finalStudent;
+      const m = state.sections.signatures.mentor;
+
+      const status = state.meta.status;
+      const loggedMinutes = totalLoggedMinutes();
+      const loggedHours = (loggedMinutes/60).toFixed(1);
+
+      const { weeks, map } = groupWorkoutsByWeek();
+
+      const evidenceHtml = (state.sections.evidence.length ? state.sections.evidence : []).map((e)=>`
+        <li><b>${escapeHtml(e.type||"Evidence")}</b>: ${escapeHtml(e.desc||"")}
+          ${e.link ? ` — <span class="mono">${escapeHtml(e.link)}</span>` : ""}</li>
+      `).join("");
+
+      const selfHtml = Object.entries(state.sections.self).map(([area,val])=>`
+        <tr>
+          <td>${escapeHtml(area)}</td>
+          <td class="mono">${escapeHtml(val.rating||"—")}</td>
+          <td>${escapeHtml(val.comments||"")}</td>
+        </tr>
+      `).join("");
+
+      const weekRows = weeks.slice(0, 12).map(wk=>{
+        const arr = map.get(wk)||[];
+        const minutes = arr.reduce((s,w)=> s + (Number(w.minutes)||0), 0);
+        const entries = arr.map(w=>`
+          <li><span class="mono">${escapeHtml(w.date||"")}</span> — <b>${escapeHtml(w.exercise||"")}</b>
+            (${Number(w.sets)||0} sets, reps: <span class="mono">${escapeHtml(w.reps||"")}</span>, ${Number(w.minutes)||0} min)
+            ${w.notes ? `— ${escapeHtml(w.notes)}` : ""}</li>
+        `).join("");
+        return `
+          <div style="margin:10px 0 12px 0;">
+            <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+              <div><b>${weekLabel(wk)}</b></div>
+              <div class="mono muted">${arr.length} entries • ${minutes} minutes</div>
+            </div>
+            <ul style="margin:8px 0 0 18px;">${entries || `<li class="muted">No entries.</li>`}</ul>
+          </div>
+        `;
+      }).join("");
+
+      const completedAt = state.meta.completedAt ? new Date(state.meta.completedAt).toLocaleDateString() : "—";
+
+      document.getElementById("preview").innerHTML = `
+        <div class="noPrint" style="margin-bottom:10px;">
+          <p class="hint"><b>Printing tip:</b> choose “Save as PDF.”</p>
+        </div>
+
+        <h2 style="margin:0 0 6px 0;">PBL PE Fitness Plan Submission</h2>
+        <p class="muted" style="margin:0 0 14px 0;">
+          Status: <b>${escapeHtml(status)}</b> • Completed date: <b>${escapeHtml(completedAt)}</b>
+        </p>
+
+        <div class="divider"></div>
+
+        <h2>Section 1: Student Information</h2>
+        <ul style="margin:8px 0 0 18px;">
+          <li><b>Full Name:</b> ${escapeHtml(s.fullName)}</li>
+          <li><b>Grade Level:</b> ${escapeHtml(s.gradeLevel)}</li>
+          <li><b>Course/Topic Title:</b> ${escapeHtml(s.courseTitle)}</li>
+          <li><b>Mentor/Advisor Name:</b> ${escapeHtml(s.mentorName)}</li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <h2>Section 2: Project or Activity Overview</h2>
+        <ul style="margin:8px 0 0 18px;">
+          <li><b>Title:</b> ${escapeHtml(o.projectTitle)}</li>
+          <li><b>Start Date:</b> <span class="mono">${escapeHtml(o.startDate)}</span></li>
+          <li><b>Estimated End Date:</b> <span class="mono">${escapeHtml(o.endDate)}</span></li>
+          <li><b>Estimated Total Hours:</b> ${escapeHtml(String(o.estimatedHours))}</li>
+          <li><b>Actual Logged Time:</b> <span class="mono">${loggedHours}</span> hours (${loggedMinutes} minutes)</li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <h2>Section 3: Learning Goals / Competencies</h2>
+        <ul style="margin:8px 0 0 18px;">
+          <li><b>Goal 1:</b> ${escapeHtml(g.g1)}</li>
+          <li><b>Goal 2:</b> ${escapeHtml(g.g2)}</li>
+          <li><b>Goal 3:</b> ${escapeHtml(g.g3)}</li>
+          ${g.notes ? `<li><b>Notes:</b> ${escapeHtml(g.notes)}</li>` : ""}
+        </ul>
+
+        <div class="divider"></div>
+
+        <h2>Student Review Signature</h2>
+        <ul style="margin:8px 0 0 18px;">
+          <li><b>Signature:</b> ${escapeHtml(sigR.name || "—")}</li>
+          <li><b>Date:</b> <span class="mono">${escapeHtml(sigR.date || "—")}</span></li>
+          <li><b>Certified:</b> ${sigR.certified === "yes" ? "Yes" : "No"}</li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <h2>Workout Log (Weekly History)</h2>
+        ${weekRows || `<p class="muted">No workouts logged yet.</p>`}
+
+        <div class="divider"></div>
+
+        <h2>Section 4: Activity Description</h2>
+        <p style="white-space:pre-wrap;margin:8px 0 0 0;">${escapeHtml(state.sections.activityDescription||"") || `<span class="muted">—</span>`}</p>
+
+        <div class="divider"></div>
+
+        <h2>Section 5: Evidence of Work</h2>
+        ${evidenceHtml ? `<ul style="margin:8px 0 0 18px;">${evidenceHtml}</ul>` : `<p class="muted">—</p>`}
+
+        <div class="divider"></div>
+
+        <h2>Section 6: Reflection</h2>
+        <ol style="margin:8px 0 0 18px;">
+          <li style="margin-bottom:8px;"><b>What did you learn?</b><br/><span style="white-space:pre-wrap;">${escapeHtml(state.sections.reflection.r1||"") || `<span class="muted">—</span>`}</span></li>
+          <li style="margin-bottom:8px;"><b>How did you grow?</b><br/><span style="white-space:pre-wrap;">${escapeHtml(state.sections.reflection.r2||"") || `<span class="muted">—</span>`}</span></li>
+          <li style="margin-bottom:8px;"><b>Challenges & how you overcame them?</b><br/><span style="white-space:pre-wrap;">${escapeHtml(state.sections.reflection.r3||"") || `<span class="muted">—</span>`}</span></li>
+          <li><b>What would you do differently?</b><br/><span style="white-space:pre-wrap;">${escapeHtml(state.sections.reflection.r4||"") || `<span class="muted">—</span>`}</span></li>
+        </ol>
+
+        <div class="divider"></div>
+
+        <h2>Section 7: Self-Assessment</h2>
+        <table class="table" style="margin-top:10px;">
+          <thead><tr><th>Area</th><th style="width:130px;">Rating</th><th>Comments</th></tr></thead>
+          <tbody>${selfHtml}</tbody>
+        </table>
+
+        <div class="divider"></div>
+
+        <h2>Student Final Signature</h2>
+        <ul style="margin:8px 0 0 18px;">
+          <li><b>Signature:</b> ${escapeHtml(sigF.name || "—")}</li>
+          <li><b>Date:</b> <span class="mono">${escapeHtml(sigF.date || "—")}</span></li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <h2>Mentor Decision (if applicable)</h2>
+        <ul style="margin:8px 0 0 18px;">
+          <li><b>Decision:</b> ${escapeHtml(m.decision || "—")}</li>
+          <li><b>Decision Date:</b> <span class="mono">${escapeHtml(m.decisionDate || "—")}</span></li>
+          <li><b>Comments:</b> ${escapeHtml(m.comments || "—")}</li>
+          <li><b>Mentor Signature:</b> ${escapeHtml(m.name || "—")}</li>
+          <li><b>Signature Date:</b> <span class="mono">${escapeHtml(m.date || "—")}</span></li>
+        </ul>
+      `;
+    }
+
+    function buildMentorPreview(){
+      const s = state.sections.student;
+      const o = state.sections.overview;
+      const g = state.sections.goals;
+      const sigR = state.sections.signatures.reviewStudent;
+      const m = state.sections.signatures.mentor;
+
+      const loggedMinutes = totalLoggedMinutes();
+      const loggedHours = (loggedMinutes/60).toFixed(1);
+
+      const { weeks, map } = groupWorkoutsByWeek();
+      const weekSummary = weeks.slice(0,10).map(wk=>{
+        const arr = map.get(wk)||[];
+        const minutes = arr.reduce((s,w)=> s + (Number(w.minutes)||0), 0);
+        return `<li><b>${weekLabel(wk)}</b> — <span class="mono">${arr.length}</span> entries • <span class="mono">${minutes}</span> minutes</li>`;
+      }).join("");
+
+      document.getElementById("mentorPreview").innerHTML = `
+        <div class="noPrint" style="margin-bottom:10px;">
+          <p class="hint"><b>Printing tip:</b> choose “Save as PDF.”</p>
+        </div>
+
+        <h2 style="margin:0 0 6px 0;">Mentor Review • PBL PE Fitness Plan</h2>
+        <p class="muted" style="margin:0 0 14px 0;">Locked view: Sections 1–3 + time summary</p>
+
+        <div class="divider"></div>
+
+        <h2>Section 1: Student Information</h2>
+        <ul style="margin:8px 0 0 18px;">
+          <li><b>Full Name:</b> ${escapeHtml(s.fullName)}</li>
+          <li><b>Grade Level:</b> ${escapeHtml(s.gradeLevel)}</li>
+          <li><b>Course/Topic Title:</b> ${escapeHtml(s.courseTitle)}</li>
+          <li><b>Mentor/Advisor Name:</b> ${escapeHtml(s.mentorName)}</li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <h2>Section 2: Overview</h2>
+        <ul style="margin:8px 0 0 18px;">
+          <li><b>Title:</b> ${escapeHtml(o.projectTitle)}</li>
+          <li><b>Start Date:</b> <span class="mono">${escapeHtml(o.startDate)}</span></li>
+          <li><b>Estimated End Date:</b> <span class="mono">${escapeHtml(o.endDate)}</span></li>
+          <li><b>Estimated Total Hours:</b> ${escapeHtml(String(o.estimatedHours))}</li>
+          <li><b>Actual Logged Time:</b> <span class="mono">${loggedHours}</span> hours (${loggedMinutes} minutes)</li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <h2>Section 3: Goals</h2>
+        <ul style="margin:8px 0 0 18px;">
+          <li><b>Goal 1:</b> ${escapeHtml(g.g1)}</li>
+          <li><b>Goal 2:</b> ${escapeHtml(g.g2)}</li>
+          <li><b>Goal 3:</b> ${escapeHtml(g.g3)}</li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <h2>Student Review Signature</h2>
+        <ul style="margin:8px 0 0 18px;">
+          <li><b>Signature:</b> ${escapeHtml(sigR.name || "—")}</li>
+          <li><b>Date:</b> <span class="mono">${escapeHtml(sigR.date || "—")}</span></li>
+          <li><b>Certified:</b> ${sigR.certified === "yes" ? "Yes" : "No"}</li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <h2>Time Log Summary (by week)</h2>
+        ${weekSummary ? `<ul style="margin:8px 0 0 18px;">${weekSummary}</ul>` : `<p class="muted">No workouts logged yet.</p>`}
+
+        <div class="divider"></div>
+
+        <h2>Mentor Decision</h2>
+        <ul style="margin:8px 0 0 18px;">
+          <li><b>Decision:</b> ${escapeHtml(m.decision || "—")}</li>
+          <li><b>Date:</b> <span class="mono">${escapeHtml(m.decisionDate || "—")}</span></li>
+          <li><b>Comments:</b> ${escapeHtml(m.comments || "—")}</li>
+          <li><b>Mentor Signature:</b> ${escapeHtml(m.name || "—")}</li>
+          <li><b>Signature Date:</b> <span class="mono">${escapeHtml(m.date || "—")}</span></li>
+        </ul>
+      `;
+    }
+
+    /***********************
+     * Submit actions
+     ***********************/
+    function submitForReview(){
+      const missing = missingReviewFields();
+      if(missing.length){
+        alert("Cannot submit for review. Missing:\n- " + missing.join("\n- "));
+        return;
+      }
+      if(state.meta.status === "Draft") setStatus("In Progress");
+      activateTab("submit");
+      buildPreview();
+      window.print();
+    }
+
+    function finalSubmit(){
+      const missing = missingFinalFields();
+      if(missing.length){
+        alert("Cannot final submit. Missing:\n- " + missing.join("\n- "));
+        return;
+      }
+      if(state.meta.status !== "Completed") setStatus("Completed");
+      activateTab("submit");
+      buildPreview();
+      window.print();
+    }
+
+    document.getElementById("submitReviewBtn").addEventListener("click", submitForReview);
+    document.getElementById("submitReviewBtn2").addEventListener("click", submitForReview);
+    document.getElementById("finalSubmitBtn").addEventListener("click", finalSubmit);
+
+    /***********************
+     * Mentor controls binding
+     ***********************/
+    function bindMentorFields(){
+      const md = document.getElementById("mentorDecision");
+      const mdd = document.getElementById("mentorDecisionDate");
+      const mc = document.getElementById("mentorComments");
+      const msn = document.getElementById("mentorSigName");
+      const msd = document.getElementById("mentorSigDate");
+
+      md.value = state.sections.signatures.mentor.decision || "";
+      mdd.value = state.sections.signatures.mentor.decisionDate || "";
+      mc.value = state.sections.signatures.mentor.comments || "";
+      msn.value = state.sections.signatures.mentor.name || "";
+      msd.value = state.sections.signatures.mentor.date || "";
+
+      md.addEventListener("change", ()=>{ state.sections.signatures.mentor.decision = md.value; saveState(); buildMentorPreview(); });
+      mdd.addEventListener("input", ()=>{ state.sections.signatures.mentor.decisionDate = mdd.value; saveState(); buildMentorPreview(); });
+      mc.addEventListener("input", ()=>{ state.sections.signatures.mentor.comments = mc.value; saveState(); buildMentorPreview(); });
+      msn.addEventListener("input", ()=>{ state.sections.signatures.mentor.name = msn.value; saveState(); buildMentorPreview(); });
+      msd.addEventListener("input", ()=>{ state.sections.signatures.mentor.date = msd.value; saveState(); buildMentorPreview(); });
+    }
+
+    document.getElementById("printMentorReviewBtn").addEventListener("click", ()=>{
+      buildMentorPreview();
+      window.print();
+    });
+
+    /***********************
+     * Export / Import
+     ***********************/
+    function downloadJson(){
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+      const a = document.createElement("a");
+      const safeName = (state.sections.student.fullName || "student").replace(/[^\w]+/g,"_");
+      a.href = URL.createObjectURL(blob);
+      a.download = `FIA_PBL_PE_Submission_${safeName}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+    }
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", downloadJson);
+    document.getElementById("downloadJsonBtn2").addEventListener("click", downloadJson);
+    document.getElementById("downloadJsonBtn3").addEventListener("click", downloadJson);
+
+    document.getElementById("importJsonBtn").addEventListener("click", ()=>{
+      document.getElementById("jsonFile").click();
+    });
+
+    document.getElementById("jsonFile").addEventListener("change", async (e)=>{
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      try{
+        const text = await file.text();
+        const imported = JSON.parse(text);
+        if(!imported || typeof imported !== "object") throw new Error("Invalid JSON.");
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+        state = loadState();
+        saveState();
+        alert("Imported successfully.");
+      }catch(err){
+        alert("Import failed: " + err.message);
+      }finally{
+        e.target.value = "";
+      }
+    });
+
+    /***********************
+     * Theme
+     ***********************/
+    function applyThemeVars(){
+      document.documentElement.style.setProperty("--accent", state.theme.accent);
+      document.documentElement.style.setProperty("--accent2", state.theme.accent2);
+      document.documentElement.style.setProperty("--bg", state.theme.bg);
+      document.documentElement.style.setProperty("--panel", state.theme.panel);
+    }
+
+    function loadThemeInputs(){
+      document.getElementById("themeAccent").value = state.theme.accent;
+      document.getElementById("themeAccent2").value = state.theme.accent2;
+      document.getElementById("themeBg").value = state.theme.bg;
+      document.getElementById("themePanel").value = state.theme.panel;
+    }
+
+    document.getElementById("applyThemeBtn").addEventListener("click", ()=>{
+      if(state.meta.mode === "mentor") return;
+      const a1 = document.getElementById("themeAccent").value.trim();
+      const a2 = document.getElementById("themeAccent2").value.trim();
+      const bg = document.getElementById("themeBg").value.trim();
+      const panel = document.getElementById("themePanel").value.trim();
+
+      state.theme.accent = a1 || state.theme.accent;
+      state.theme.accent2 = a2 || state.theme.accent2;
+      state.theme.bg = bg || state.theme.bg;
+      state.theme.panel = panel || state.theme.panel;
+      applyThemeVars();
+      saveState();
+    });
+
+    document.getElementById("resetThemeBtn").addEventListener("click", ()=>{
+      if(state.meta.mode === "mentor") return;
+      if(confirm("Reset theme colors to defaults?")){
+        state.theme = defaultState().theme;
+        applyThemeVars();
+        saveState();
+        loadThemeInputs();
+      }
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", ()=>{
+      if(state.meta.mode === "mentor") return;
+      if(confirm("Reset ALL local data? This cannot be undone.")){
+        state = defaultState();
+        applyThemeVars();
+        saveState();
+        alert("Reset complete.");
+      }
+    });
+
+    /***********************
+     * Utilities
+     ***********************/
+    function escapeHtml(str){
+      return String(str ?? "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+    function escapeAttr(str){
+      return escapeHtml(str).replaceAll("`","&#096;");
+    }
+
+    /***********************
+     * KPIs + Refresh UI
+     ***********************/
+    function isSetupComplete(){
+      return missingReviewFields().length === 0;
+    }
+
+    function refreshKPIs(){
+      document.getElementById("kpiSetup").textContent = isSetupComplete() ? "Yes" : "No";
+      const loggedH = totalLoggedMinutes()/60;
+      document.getElementById("kpiLoggedHours").textContent = loggedH.toFixed(1);
+      document.getElementById("kpiFinalReady").textContent = isFinalReady() ? "Yes" : "No";
+      document.getElementById("kpiAllHours").textContent = loggedH.toFixed(1);
+    }
+
+    function refreshAll(){
+      applyThemeVars();
+      updateStatusPill();
+      enforceModeUI();
+      refreshKPIs();
+      renderMiniWeeks();
+      renderEvidence();
+      refreshWeekSelect();
+      renderWorkoutWeek();
+      updateValidationUI();
+
+      if(!tabPanels.submit.classList.contains("hidden")) buildPreview();
+      if(!tabPanels.mentor.classList.contains("hidden")) buildMentorPreview();
+    }
+
+    /***********************
+     * Init
+     ***********************/
+    function init(){
+      applyThemeVars();
+      document.getElementById("saveStamp").textContent = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+
+      bindSetupFields();
+      bindCompletionFields();
+      buildSelfTable();
+      bindMentorFields();
+
+      setDefaultWorkoutDate();
+      refreshAll();
+      selectWeek(toISOWeekKey(todayStr()));
+
+      const mentorTab = tabEls.find(x=>x.dataset.tab==="mentor");
+      if(mentorTab) mentorTab.style.display = (state.meta.mode==="mentor") ? "" : "none";
+
+      if(state.meta.mode === "mentor") activateTab("mentor");
+      else activateTab("setup");
+    }
+
+    init();
+  </script>
+</body>
+</html>
